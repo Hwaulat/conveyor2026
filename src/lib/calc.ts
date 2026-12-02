@@ -7,16 +7,29 @@ export function stopDurationMs(stop: LineStop, atMs: number): number {
   return Math.max(0, end - stop.startMs);
 }
 
+export function isMttrCategory(cat: Category | undefined): boolean {
+  if (!cat) return false;
+  return cat.countsAsMttr !== undefined ? cat.countsAsMttr : cat.countsAsBreakdown === true;
+}
+
+export function isMtbfCategory(cat: Category | undefined): boolean {
+  if (!cat) return false;
+  return cat.countsAsMtbf !== undefined ? cat.countsAsMtbf : cat.countsAsBreakdown === true;
+}
+
 export function isBreakdown(stop: LineStop, categories: Category[]): boolean {
   const cat = categories.find((c) => c.id === stop.categoryId);
-  return cat?.countsAsBreakdown === true;
+  if (!cat) return false;
+  return cat.countsAsBreakdown === true || cat.countsAsMttr === true || cat.countsAsMtbf === true;
 }
 
 /** MTTR = total breakdown duration / number of breakdown stops (closed only). */
 export function mttrMs(stops: LineStop[], categories: Category[]): number | null {
-  const breakdowns = stops.filter(
-    (s) => s.status === "closed" && isBreakdown(s, categories),
-  );
+  const breakdowns = stops.filter((s) => {
+    if (s.status !== "closed") return false;
+    const cat = categories.find((c) => c.id === s.categoryId);
+    return isMttrCategory(cat);
+  });
   if (breakdowns.length === 0) return null;
   const total = breakdowns.reduce((acc, s) => acc + stopDurationMs(s, s.endMs ?? 0), 0);
   return total / breakdowns.length;
@@ -28,7 +41,10 @@ export function mttrMs(stops: LineStop[], categories: Category[]): number | null
  * otherwise planned production time - total stop time).
  */
 export function mtbfMs(stops: LineStop[], categories: Category[], operatingTimeMs: number): number | null {
-  const count = stops.filter((s) => isBreakdown(s, categories)).length;
+  const count = stops.filter((s) => {
+    const cat = categories.find((c) => c.id === s.categoryId);
+    return isMtbfCategory(cat);
+  }).length;
   if (count === 0) return null;
   return operatingTimeMs / count;
 }

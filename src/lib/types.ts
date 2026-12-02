@@ -26,6 +26,8 @@ export type Category = {
   code?: string | undefined;
   name: string;
   countsAsBreakdown: boolean;
+  countsAsMttr?: boolean | undefined;
+  countsAsMtbf?: boolean | undefined;
   countsAsDowntime: boolean;
   active: boolean;
   custom: boolean;

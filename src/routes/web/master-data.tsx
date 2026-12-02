@@ -38,6 +38,8 @@ import {
   DEFAULT_WORKING_HOURS_MATRIX,
   getSavedWorkingHoursMatrix,
   saveWorkingHoursMatrix,
+  isMttrCategory,
+  isMtbfCategory,
   type WorkingHoursMatrix,
   type MatrixDayRule,
 } from "../../lib/calc";
@@ -472,7 +474,8 @@ function MasterDataPage() {
   const [catNameInput, setCatNameInput] = useState("");
   const [catForLinestop, setCatForLinestop] = useState(true);
   const [catForLinestopMtc, setCatForLinestopMtc] = useState(false);
-  const [catBreakdownInput, setCatBreakdownInput] = useState(false);
+  const [catMttrInput, setCatMttrInput] = useState(false);
+  const [catMtbfInput, setCatMtbfInput] = useState(false);
   const [catDowntimeInput, setCatDowntimeInput] = useState(true);
   const [catActiveInput, setCatActiveInput] = useState(true);
 
@@ -483,7 +486,8 @@ function MasterDataPage() {
   const [editCatName, setEditCatName] = useState("");
   const [editCatForLinestop, setEditCatForLinestop] = useState(true);
   const [editCatForLinestopMtc, setEditCatForLinestopMtc] = useState(false);
-  const [editCatBreakdown, setEditCatBreakdown] = useState(false);
+  const [editCatMttr, setEditCatMttr] = useState(false);
+  const [editCatMtbf, setEditCatMtbf] = useState(false);
   const [editCatDowntime, setEditCatDowntime] = useState(true);
   const [editCatActive, setEditCatActive] = useState(true);
 
@@ -519,7 +523,8 @@ function MasterDataPage() {
     setCatNameInput("");
     setCatForLinestop(true);
     setCatForLinestopMtc(false);
-    setCatBreakdownInput(false);
+    setCatMttrInput(false);
+    setCatMtbfInput(false);
     setCatDowntimeInput(true);
     setCatActiveInput(true);
     setAddCatModalOpen(true);
@@ -528,14 +533,16 @@ function MasterDataPage() {
   const handleCatNameChange = (val: string) => {
     setCatNameInput(val);
     if (val.toLowerCase().includes("breakdown") || val.toLowerCase().includes("rusak")) {
-      setCatBreakdownInput(true);
+      setCatMttrInput(true);
+      setCatMtbfInput(true);
     }
   };
 
   const handleCatCodeChange = (val: string) => {
     setCatCodeInput(val.toUpperCase());
     if (val.toLowerCase().includes("brk") || val.toLowerCase().includes("breakdown")) {
-      setCatBreakdownInput(true);
+      setCatMttrInput(true);
+      setCatMtbfInput(true);
     }
   };
 
@@ -553,7 +560,9 @@ function MasterDataPage() {
     store.addCategory({
       code,
       name: catNameInput.trim(),
-      countsAsBreakdown: catBreakdownInput,
+      countsAsBreakdown: catMttrInput || catMtbfInput,
+      countsAsMttr: catMttrInput,
+      countsAsMtbf: catMtbfInput,
       countsAsDowntime: catDowntimeInput,
       active: catActiveInput,
       custom: true,
@@ -572,7 +581,8 @@ function MasterDataPage() {
     setEditCatName(cat.name);
     setEditCatForLinestop(cat.forLinestop !== false);
     setEditCatForLinestopMtc(cat.forLinestopMaintenance === true);
-    setEditCatBreakdown(cat.countsAsBreakdown);
+    setEditCatMttr(isMttrCategory(cat));
+    setEditCatMtbf(isMtbfCategory(cat));
     setEditCatDowntime(cat.countsAsDowntime);
     setEditCatActive(cat.active);
     setEditCatModalOpen(true);
@@ -592,7 +602,9 @@ function MasterDataPage() {
     store.updateCategory(editingCategory.id, {
       code: editCatCode.trim().toUpperCase(),
       name: editCatName.trim(),
-      countsAsBreakdown: editCatBreakdown,
+      countsAsBreakdown: editCatMttr || editCatMtbf,
+      countsAsMttr: editCatMttr,
+      countsAsMtbf: editCatMtbf,
       countsAsDowntime: editCatDowntime,
       active: editCatActive,
       forLinestop: editCatForLinestop,
@@ -1404,11 +1416,21 @@ function MasterDataPage() {
 
                           {/* MTTR / MTBF Breakdown */}
                           <td className="py-3.5 px-4 whitespace-nowrap">
-                            {cat.countsAsBreakdown ? (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-medium bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-800/60">
-                                <AlertTriangle className="h-3 w-3 shrink-0" />
-                                <span>Breakdown</span>
-                              </span>
+                            {isMttrCategory(cat) || isMtbfCategory(cat) ? (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                {isMttrCategory(cat) && (
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-800/60">
+                                    <AlertTriangle className="h-3 w-3 shrink-0" />
+                                    <span>MTTR</span>
+                                  </span>
+                                )}
+                                {isMtbfCategory(cat) && (
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800/60">
+                                    <AlertTriangle className="h-3 w-3 shrink-0" />
+                                    <span>MTBF</span>
+                                  </span>
+                                )}
+                              </div>
                             ) : (
                               <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-medium bg-slate-50 dark:bg-zinc-800/50 text-slate-500 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700">
                                 <CheckCircle2 className="h-3 w-3 shrink-0 text-slate-400" />
@@ -1967,24 +1989,46 @@ function MasterDataPage() {
                 </p>
               </div>
 
-              {/* MTTR & MTBF Breakdown Flag Box */}
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-3.5 space-y-2">
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={catBreakdownInput}
-                    onChange={(e) => setCatBreakdownInput(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-border text-rose-600 focus:ring-rose-500"
-                  />
-                  <div>
-                    <span className="block font-bold text-rose-600 dark:text-rose-400">
-                      Counted in MTTR & MTBF (Breakdown Category)
-                    </span>
-                    <span className="text-[11px] text-muted-foreground leading-relaxed block mt-0.5 font-sans">
-                      {t("md.breakdownHint")}
-                    </span>
-                  </div>
-                </label>
+              {/* MTTR & MTBF Separate Checkboxes */}
+              <div className="space-y-2.5">
+                <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-3.5">
+                  <label className="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={catMttrInput}
+                      onChange={(e) => setCatMttrInput(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-border text-rose-600 focus:ring-rose-500"
+                    />
+                    <div>
+                      <span className="block font-bold text-rose-600 dark:text-rose-400">
+                        Counted in MTTR
+                      </span>
+                      <span className="text-[11px] text-muted-foreground leading-relaxed block mt-0.5 font-sans">
+                        MTTR (rata-rata lama perbaikan) = Total downtime / Jumlah kejadian henti.
+                      </span>
+                    </div>
+                  </label>
+                </div>
+
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3.5">
+                  <label className="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={catMtbfInput}
+                      onChange={(e) => setCatMtbfInput(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-border text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <div>
+                      <span className="block font-bold text-emerald-600 dark:text-emerald-400">
+                        Counted in MTBF
+                      </span>
+                      <span className="text-[11px] text-muted-foreground leading-relaxed block mt-0.5 font-sans">
+                        MTBF (rata-rata jarak antar kerusakan) = Total waktu operasi / Jumlah kejadian henti.
+                        <span className="block mt-0.5">Waktu operasi = waktu kerja tersedia − downtime.</span>
+                      </span>
+                    </div>
+                  </label>
+                </div>
               </div>
             </div>
 
@@ -2114,24 +2158,46 @@ function MasterDataPage() {
                 </p>
               </div>
 
-              {/* MTTR & MTBF Breakdown Flag Box */}
-              <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-3.5 space-y-2">
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={editCatBreakdown}
-                    onChange={(e) => setEditCatBreakdown(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-border text-rose-600 focus:ring-rose-500"
-                  />
-                  <div>
-                    <span className="block font-bold text-rose-600 dark:text-rose-400">
-                      Counted in MTTR & MTBF (Breakdown Category)
-                    </span>
-                    <span className="text-[11px] text-muted-foreground leading-relaxed block mt-0.5 font-sans">
-                      {t("md.breakdownHint")}
-                    </span>
-                  </div>
-                </label>
+              {/* MTTR & MTBF Separate Checkboxes */}
+              <div className="space-y-2.5">
+                <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-3.5">
+                  <label className="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={editCatMttr}
+                      onChange={(e) => setEditCatMttr(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-border text-rose-600 focus:ring-rose-500"
+                    />
+                    <div>
+                      <span className="block font-bold text-rose-600 dark:text-rose-400">
+                        Counted in MTTR
+                      </span>
+                      <span className="text-[11px] text-muted-foreground leading-relaxed block mt-0.5 font-sans">
+                        MTTR (rata-rata lama perbaikan) = Total downtime / Jumlah kejadian henti.
+                      </span>
+                    </div>
+                  </label>
+                </div>
+
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3.5">
+                  <label className="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={editCatMtbf}
+                      onChange={(e) => setEditCatMtbf(e.target.checked)}
+                      className="mt-0.5 h-4 w-4 rounded border-border text-emerald-600 focus:ring-emerald-500"
+                    />
+                    <div>
+                      <span className="block font-bold text-emerald-600 dark:text-emerald-400">
+                        Counted in MTBF
+                      </span>
+                      <span className="text-[11px] text-muted-foreground leading-relaxed block mt-0.5 font-sans">
+                        MTBF (rata-rata jarak antar kerusakan) = Total waktu operasi / Jumlah kejadian henti.
+                        <span className="block mt-0.5">Waktu operasi = waktu kerja tersedia − downtime.</span>
+                      </span>
+                    </div>
+                  </label>
+                </div>
               </div>
 
               {/* Active Flag */}

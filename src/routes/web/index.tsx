@@ -38,6 +38,8 @@ import {
   computeOee,
   stopDurationMs,
   isBreakdown,
+  isMttrCategory,
+  isMtbfCategory,
   computeAvailabilityFromMtbfMttr,
   getFusoWorkingRule,
   getFusoMinutesFromMatrix,
@@ -224,7 +226,10 @@ function DashboardPage() {
   useEffect(() => {
     if (mttrCategoryFilter !== "all") {
       const match = appState.categories.some(
-        (c) => c.id === mttrCategoryFilter && Boolean(c.countsAsBreakdown) && c.active !== false,
+        (c) =>
+          c.id === mttrCategoryFilter &&
+          c.active !== false &&
+          (isMttrCategory(c) || isMtbfCategory(c)),
       );
       if (!match) {
         setMttrCategoryFilter("all");
@@ -396,11 +401,11 @@ function DashboardPage() {
     });
   }, [paretoStops, appState.categories, nowMs]);
 
-  // Category Options for MTTR & MTBF Trends by Category Breakdown (sinkron dengan checkbox Breakdown di Master Data)
+  // Category Options for MTTR & MTBF Trends by Category Breakdown (sinkron dengan checkbox MTTR/MTBF di Master Data)
   const mttrCategoryOptions = useMemo(() => {
     const options = [{ value: "all", label: "All Breakdown Categories" }];
     const cats = appState.categories.filter(
-      (c) => c.active !== false && Boolean(c.countsAsBreakdown),
+      (c) => c.active !== false && (isMttrCategory(c) || isMtbfCategory(c)),
     );
     for (const cat of cats) {
       options.push({
@@ -532,7 +537,7 @@ function DashboardPage() {
     }>();
 
     for (const cat of appState.categories) {
-      if (cat.active !== false && Boolean(cat.countsAsBreakdown)) {
+      if (cat.active !== false && isMttrCategory(cat)) {
         catMap.set(cat.id, {
           id: cat.id,
           name: cat.name,
@@ -546,7 +551,7 @@ function DashboardPage() {
 
     for (const s of candidateStops) {
       const cat = appState.categories.find((c) => c.id === s.categoryId);
-      if (!cat?.countsAsBreakdown) continue;
+      if (!isMttrCategory(cat)) continue;
       const entry = catMap.get(s.categoryId);
       if (!entry) continue;
       const dur = stopDurationMs(s, nowMs);
@@ -589,7 +594,7 @@ function DashboardPage() {
     const opTime = operatingTimeMs(totalPlannedMs, candidateStops, appState.categories, nowMs);
 
     const breakdownCategories = appState.categories.filter(
-      (c) => c.active !== false && Boolean(c.countsAsBreakdown),
+      (c) => c.active !== false && isMtbfCategory(c),
     );
 
     const list = breakdownCategories.map((cat) => {
