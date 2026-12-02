@@ -38,10 +38,14 @@ import {
   DEFAULT_WORKING_HOURS_MATRIX,
   getSavedWorkingHoursMatrix,
   saveWorkingHoursMatrix,
+  getSavedShiftWorkingSchedule,
+  saveShiftWorkingSchedule,
+  computeShiftDurationLabel,
   isMttrCategory,
   isMtbfCategory,
   type WorkingHoursMatrix,
   type MatrixDayRule,
+  type ShiftWorkingSchedule,
 } from "../../lib/calc";
 
 export const Route = createFileRoute("/web/master-data")({
@@ -100,7 +104,27 @@ function MasterDataPage() {
   // WORKING HOURS MATRIX STATE & HANDLERS
   // ==========================================
   const [matrixDraft, setMatrixDraft] = useState<WorkingHoursMatrix>(() => getSavedWorkingHoursMatrix());
+  const [shiftScheduleDraft, setShiftScheduleDraft] = useState<ShiftWorkingSchedule>(() => getSavedShiftWorkingSchedule());
   const [matrixDirty, setMatrixDirty] = useState(false);
+
+  const handleUpdateShiftSchedule = (
+    period: "hariBiasa" | "puasa",
+    shift: "pagi" | "malam",
+    field: "startTime" | "endTime",
+    value: string,
+  ) => {
+    setShiftScheduleDraft((prev) => ({
+      ...prev,
+      [period]: {
+        ...prev[period],
+        [shift]: {
+          ...prev[period][shift],
+          [field]: value,
+        },
+      },
+    }));
+    setMatrixDirty(true);
+  };
 
   const handleUpdateMatrixCell = (
     ruleId: keyof WorkingHoursMatrix,
@@ -170,15 +194,17 @@ function MasterDataPage() {
 
   const handleUpdateWorkingHours = () => {
     saveWorkingHoursMatrix(matrixDraft);
+    saveShiftWorkingSchedule(shiftScheduleDraft);
     setIsEditingMatrix(false);
     setMatrixDirty(false);
-    toast.success("Working Hours Matrix updated successfully", {
-      description: "Working durations have been updated and synchronized across all modules.",
+    toast.success("Working Hours updated successfully", {
+      description: "Jam kerja shift (Hari Biasa & Puasa) dan Working Hours Matrix telah diperbarui.",
     });
   };
 
   const handleCancelEditMatrix = () => {
     setMatrixDraft(getSavedWorkingHoursMatrix());
+    setShiftScheduleDraft(getSavedShiftWorkingSchedule());
     setIsEditingMatrix(false);
     setMatrixDirty(false);
   };
@@ -689,6 +715,126 @@ function MasterDataPage() {
       {/* ======================================================== */}
       {activeView === "working-hours" && (
         <div className="space-y-6">
+          {/* Jam Kerja Shift Pagi & Malam (Hari Biasa & Puasa) */}
+          <div className="rounded-2xl border border-slate-200/80 dark:border-[#152a47] bg-white dark:bg-[#0b1320] overflow-hidden shadow-xs">
+            <div className="px-4 py-3 border-b border-slate-100 dark:border-[#152a47] bg-[#f8fafc] dark:bg-[#121c2d] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Clock className="h-4 w-4 text-primary" />
+                <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-foreground">
+                  Jam Kerja Shift Pagi & Malam (Hari Biasa & Puasa)
+                </h2>
+              </div>
+              <span className="text-[11px] font-mono text-muted-foreground">
+                WIB (UTC+7)
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200 dark:divide-[#152a47]">
+              {(
+                [
+                  {
+                    periodKey: "hariBiasa" as const,
+                    title: "Hari Biasa",
+                    badgeClass:
+                      "bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800/60",
+                  },
+                  {
+                    periodKey: "puasa" as const,
+                    title: "Bulan Puasa",
+                    badgeClass:
+                      "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60",
+                  },
+                ]
+              ).map(({ periodKey, title, badgeClass }) => {
+                const periodData = shiftScheduleDraft[periodKey];
+                return (
+                  <div key={periodKey} className="p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${badgeClass}`}
+                      >
+                        <CalendarDays className="h-3.5 w-3.5" />
+                        <span>{title}</span>
+                      </span>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {(
+                        [
+                          {
+                            shiftKey: "pagi" as const,
+                            label: "Shift Pagi",
+                            Icon: Sunrise,
+                            pillClass:
+                              "bg-amber-100/80 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800",
+                            iconClass: "text-amber-600",
+                          },
+                          {
+                            shiftKey: "malam" as const,
+                            label: "Shift Malam",
+                            Icon: Moon,
+                            pillClass:
+                              "bg-indigo-100/80 dark:bg-indigo-900/40 text-indigo-800 dark:text-indigo-200 border-indigo-200 dark:border-indigo-800",
+                            iconClass: "text-indigo-500",
+                          },
+                        ]
+                      ).map(({ shiftKey, label, Icon, pillClass, iconClass }) => {
+                        const range = periodData[shiftKey];
+                        return (
+                          <div
+                            key={shiftKey}
+                            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 dark:border-[#152a47] bg-slate-50/50 dark:bg-[#0f1724] px-3.5 py-2.5"
+                          >
+                            <div
+                              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${pillClass}`}
+                            >
+                              <Icon className={`h-3.5 w-3.5 ${iconClass}`} />
+                              <span>{label}</span>
+                            </div>
+
+                            {isEditingMatrix ? (
+                              <div className="flex items-center gap-2 font-mono text-xs">
+                                <input
+                                  type="time"
+                                  value={range.startTime}
+                                  onChange={(e) =>
+                                    handleUpdateShiftSchedule(periodKey, shiftKey, "startTime", e.target.value)
+                                  }
+                                  className="px-2 py-1 rounded border border-slate-200 dark:border-[#152a47] bg-white dark:bg-[#121c2d] text-foreground font-mono text-xs focus:ring-1 focus:ring-primary focus:outline-none"
+                                />
+                                <span className="text-muted-foreground font-bold">—</span>
+                                <input
+                                  type="time"
+                                  value={range.endTime}
+                                  onChange={(e) =>
+                                    handleUpdateShiftSchedule(periodKey, shiftKey, "endTime", e.target.value)
+                                  }
+                                  className="px-2 py-1 rounded border border-slate-200 dark:border-[#152a47] bg-white dark:bg-[#121c2d] text-foreground font-mono text-xs focus:ring-1 focus:ring-primary focus:outline-none"
+                                />
+                                <span className="text-[11px] text-muted-foreground ml-1">
+                                  ({computeShiftDurationLabel(range.startTime, range.endTime)})
+                                </span>
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-2 font-mono">
+                                <span className="text-xs font-bold text-foreground">
+                                  {range.startTime} — {range.endTime}
+                                </span>
+                                <span className="text-[11px] text-muted-foreground">
+                                  ({computeShiftDurationLabel(range.startTime, range.endTime)})
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           {/* Main Matrix Table Card (Matches Mitsubishi FUSO Working Hours Matrix) */}
           <div className="rounded-2xl border border-slate-200/80 dark:border-[#152a47] bg-white dark:bg-[#0b1320] overflow-hidden shadow-xs">
             {/* Matrix Table */}

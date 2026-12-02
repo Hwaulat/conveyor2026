@@ -222,6 +222,83 @@ export function saveWorkingHoursMatrix(matrix: WorkingHoursMatrix): void {
   } catch {}
 }
 
+/**
+ * Shift Clock Schedule (Hari Biasa & Puasa)
+ */
+export interface ShiftClockRange {
+  startTime: string; // HH:mm
+  endTime: string;   // HH:mm
+}
+
+export interface ShiftWorkingSchedule {
+  hariBiasa: {
+    pagi: ShiftClockRange;
+    malam: ShiftClockRange;
+  };
+  puasa: {
+    pagi: ShiftClockRange;
+    malam: ShiftClockRange;
+  };
+}
+
+export const DEFAULT_SHIFT_WORKING_SCHEDULE: ShiftWorkingSchedule = {
+  hariBiasa: {
+    pagi: { startTime: "07:00", endTime: "16:20" },
+    malam: { startTime: "22:00", endTime: "06:00" },
+  },
+  puasa: {
+    pagi: { startTime: "07:00", endTime: "15:30" },
+    malam: { startTime: "21:30", endTime: "05:30" },
+  },
+};
+
+export const SHIFT_SCHEDULE_STORAGE_KEY = "krm_shift_working_schedule";
+
+export function getSavedShiftWorkingSchedule(): ShiftWorkingSchedule {
+  if (typeof window === "undefined") return DEFAULT_SHIFT_WORKING_SCHEDULE;
+  try {
+    const raw = localStorage.getItem(SHIFT_SCHEDULE_STORAGE_KEY);
+    if (!raw) return DEFAULT_SHIFT_WORKING_SCHEDULE;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && parsed.hariBiasa && parsed.puasa) {
+      return {
+        hariBiasa: {
+          pagi: { ...DEFAULT_SHIFT_WORKING_SCHEDULE.hariBiasa.pagi, ...parsed.hariBiasa.pagi },
+          malam: { ...DEFAULT_SHIFT_WORKING_SCHEDULE.hariBiasa.malam, ...parsed.hariBiasa.malam },
+        },
+        puasa: {
+          pagi: { ...DEFAULT_SHIFT_WORKING_SCHEDULE.puasa.pagi, ...parsed.puasa.pagi },
+          malam: { ...DEFAULT_SHIFT_WORKING_SCHEDULE.puasa.malam, ...parsed.puasa.malam },
+        },
+      };
+    }
+  } catch {}
+  return DEFAULT_SHIFT_WORKING_SCHEDULE;
+}
+
+export function saveShiftWorkingSchedule(schedule: ShiftWorkingSchedule): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(SHIFT_SCHEDULE_STORAGE_KEY, JSON.stringify(schedule));
+    window.dispatchEvent(new Event("krm_shift_working_schedule_updated"));
+  } catch {}
+}
+
+export function computeShiftDurationLabel(startTime: string, endTime: string): string {
+  const [shStr, smStr] = startTime.split(":");
+  const [ehStr, emStr] = endTime.split(":");
+  const sh = parseInt(shStr ?? "", 10);
+  const sm = parseInt(smStr ?? "", 10);
+  const eh = parseInt(ehStr ?? "", 10);
+  const em = parseInt(emStr ?? "", 10);
+  if (isNaN(sh) || isNaN(sm) || isNaN(eh) || isNaN(em)) return "-";
+  let diffMin = (eh * 60 + em) - (sh * 60 + sm);
+  if (diffMin <= 0) diffMin += 24 * 60;
+  const h = Math.floor(diffMin / 60);
+  const m = diffMin % 60;
+  return `${h}j ${m}m`;
+}
+
 export function getFusoMinutesFromMatrix(
   ruleCode: "senin_kamis" | "jumat" | "sabtu" | "hari_pertama" | "tanggal_17",
   shift: "pagi" | "malam",
