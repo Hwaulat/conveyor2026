@@ -25,6 +25,7 @@ import {
   ReferenceLine,
   CartesianGrid,
   Legend,
+  LabelList,
 } from "recharts";
 import { useI18n } from "../../lib/i18n";
 import { useTheme } from "../../lib/theme";
@@ -1089,7 +1090,7 @@ function DashboardPage() {
           {/* 1. Stops in Date Range */}
           <div className="rounded-xl border border-border bg-card p-4 flex flex-col justify-between shadow-xs">
             <div className="flex items-center justify-between text-muted-foreground mb-1">
-              <span className="font-mono text-[11px] uppercase tracking-wider font-semibold">Total Stop</span>
+              <span className="font-mono text-[11px] uppercase tracking-wider font-semibold">Frequency Stop</span>
               <AlertOctagon className="h-4 w-4 text-muted-foreground" />
             </div>
             <div className="mt-2">
@@ -1206,7 +1207,7 @@ function DashboardPage() {
                 details
               </Link>
               <div className="px-3.5 py-1.5 rounded-lg border border-border bg-muted/40 font-mono">
-                <span className="text-muted-foreground text-[10px] block font-medium">Total Stops:</span>
+                <span className="text-muted-foreground text-[10px] block font-medium">Frequency Stop:</span>
                 <span className="font-bold text-foreground text-sm">
                   {stationFrequencyData.reduce((acc, curr) => acc + curr.count, 0)} occurrences
                 </span>
@@ -1216,7 +1217,7 @@ function DashboardPage() {
 
           <div className="h-64 sm:h-72 w-full pt-4">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={stationFrequencyData} margin={{ top: 10, right: 10, left: 0, bottom: 20 }}>
+              <BarChart data={stationFrequencyData} margin={{ top: 22, right: 10, left: 0, bottom: 20 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={chartGridStroke} opacity={0.6} />
                 <XAxis dataKey="name" stroke={chartAxisStroke} fontSize={11} fontFamily="monospace" />
                 <YAxis
@@ -1238,6 +1239,7 @@ function DashboardPage() {
                       fill={entry.count > 3 ? "#f43f5e" : entry.count > 0 ? "#3b82f6" : "#71717a"}
                     />
                   ))}
+                  <LabelList dataKey="count" position="top" fontSize={12} fontFamily="monospace" fontWeight={700} fill={chartAxisStroke} />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
@@ -1284,7 +1286,7 @@ function DashboardPage() {
           {/* The Area/Line Chart */}
           <div className="h-64 sm:h-72 w-full pt-1">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={dailyOeeTrend.points} margin={{ top: 12, right: 20, left: -10, bottom: 0 }}>
+              <AreaChart data={dailyOeeTrend.points} margin={{ top: 24, right: 20, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="oeeAvailGradient" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
@@ -1368,7 +1370,18 @@ function DashboardPage() {
                   fill="url(#oeeAvailGradient)"
                   dot={{ r: 4, fill: "#10b981", strokeWidth: 1.5, stroke: isDark ? "#0d1b2e" : "#ffffff" }}
                   activeDot={{ r: 6, fill: "#059669", stroke: "#ffffff", strokeWidth: 2 }}
-                />
+                >
+                  <LabelList
+                    dataKey="availabilityPct"
+                    position="top"
+                    offset={8}
+                    fontSize={12}
+                    fontFamily="monospace"
+                    fontWeight={700}
+                    fill="#10b981"
+                    formatter={(v: unknown) => (v !== undefined && v !== null ? `${v}%` : "")}
+                  />
+                </Area>
               </AreaChart>
             </ResponsiveContainer>
           </div>
@@ -1409,7 +1422,7 @@ function DashboardPage() {
           {/* The Line Chart */}
           <div className="h-64 sm:h-72 w-full pt-1">
             <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={speedByDayData.points} margin={{ top: 12, right: 20, left: -10, bottom: 0 }}>
+              <LineChart data={speedByDayData.points} margin={{ top: 24, right: 20, left: -10, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke={chartGridStroke} opacity={0.6} />
                 <XAxis
                   dataKey="date"
@@ -1443,7 +1456,18 @@ function DashboardPage() {
                   strokeWidth={2.5}
                   dot={{ r: 4, fill: "#06b6d4" }}
                   activeDot={{ r: 6, fill: "#06b6d4" }}
-                />
+                >
+                  <LabelList
+                    dataKey="speed"
+                    position="top"
+                    offset={8}
+                    fontSize={12}
+                    fontFamily="monospace"
+                    fontWeight={700}
+                    fill="#06b6d4"
+                    formatter={(v: unknown) => (typeof v === "number" ? v.toFixed(2) : v ?? "")}
+                  />
+                </Line>
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -1508,7 +1532,7 @@ function DashboardPage() {
           <div className="h-64 sm:h-72 w-full pt-1">
             <ResponsiveContainer width="100%" height="100%">
               {trendMetricTab === "mttr" ? (
-                <LineChart data={trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <LineChart data={trendData} margin={{ top: 24, right: 14, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={chartGridStroke} opacity={0.6} />
                   <XAxis dataKey="date" stroke={chartAxisStroke} fontSize={11} fontFamily="monospace" />
                   <YAxis
@@ -1561,10 +1585,21 @@ function DashboardPage() {
                     strokeWidth={2.5}
                     dot={{ r: 3, fill: "#f43f5e" }}
                     activeDot={{ r: 5, fill: "#f43f5e" }}
-                  />
+                  >
+                    <LabelList
+                      dataKey="mttrMin"
+                      position="top"
+                      offset={8}
+                      fontSize={12}
+                      fontFamily="monospace"
+                      fontWeight={700}
+                      fill="#f43f5e"
+                      formatter={(v: unknown) => (v !== undefined && v !== null ? `${v}m` : "")}
+                    />
+                  </Line>
                 </LineChart>
               ) : (
-                <LineChart data={trendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <LineChart data={trendData} margin={{ top: 24, right: 14, left: -20, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={chartGridStroke} opacity={0.6} />
                   <XAxis dataKey="date" stroke={chartAxisStroke} fontSize={11} fontFamily="monospace" />
                   <YAxis
@@ -1617,7 +1652,18 @@ function DashboardPage() {
                     strokeWidth={2.5}
                     dot={{ r: 3, fill: "#10b981" }}
                     activeDot={{ r: 5, fill: "#10b981" }}
-                  />
+                  >
+                    <LabelList
+                      dataKey="mtbfHour"
+                      position="top"
+                      offset={8}
+                      fontSize={12}
+                      fontFamily="monospace"
+                      fontWeight={700}
+                      fill="#10b981"
+                      formatter={(v: unknown) => (v !== undefined && v !== null ? `${v}h` : "")}
+                    />
+                  </Line>
                 </LineChart>
               )}
             </ResponsiveContainer>
@@ -1663,7 +1709,7 @@ function DashboardPage() {
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={paretoData} margin={{ top: 10, right: 10, left: -10, bottom: 25 }}>
+                <BarChart data={paretoData} margin={{ top: 22, right: 10, left: -10, bottom: 25 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={chartGridStroke} opacity={0.6} />
                   <XAxis
                     dataKey="name"
@@ -1689,6 +1735,15 @@ function DashboardPage() {
                         fill={index === 0 ? "#f43f5e" : index === 1 ? "#fb923c" : "#60a5fa"}
                       />
                     ))}
+                    <LabelList
+                      dataKey="durationMin"
+                      position="top"
+                      fontSize={12}
+                      fontFamily="monospace"
+                      fontWeight={700}
+                      fill={chartAxisStroke}
+                      formatter={(v: unknown) => (v !== undefined && v !== null ? `${v}m` : "")}
+                    />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
@@ -1752,7 +1807,7 @@ function DashboardPage() {
                 <BarChart
                   layout="vertical"
                   data={top5MttrData}
-                  margin={{ top: 10, right: 30, left: 10, bottom: 5 }}
+                  margin={{ top: 10, right: 44, left: 10, bottom: 5 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke={chartGridStroke} opacity={0.6} horizontal={false} />
                   <XAxis
@@ -1806,6 +1861,15 @@ function DashboardPage() {
                         }
                       />
                     ))}
+                    <LabelList
+                      dataKey="mttrMin"
+                      position="right"
+                      fontSize={12}
+                      fontFamily="monospace"
+                      fontWeight={700}
+                      fill={chartAxisStroke}
+                      formatter={(v: unknown) => (v !== undefined && v !== null ? `${v}m` : "")}
+                    />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>
@@ -1865,7 +1929,7 @@ function DashboardPage() {
                 <BarChart
                   layout="vertical"
                   data={top5MtbfData}
-                  margin={{ top: 10, right: 30, left: 10, bottom: 5 }}
+                  margin={{ top: 10, right: 48, left: 10, bottom: 5 }}
                 >
                   <CartesianGrid strokeDasharray="3 3" stroke={chartGridStroke} opacity={0.6} horizontal={false} />
                   <XAxis
@@ -1919,6 +1983,15 @@ function DashboardPage() {
                         }
                       />
                     ))}
+                    <LabelList
+                      dataKey="mtbfHour"
+                      position="right"
+                      fontSize={12}
+                      fontFamily="monospace"
+                      fontWeight={700}
+                      fill={chartAxisStroke}
+                      formatter={(v: unknown) => (v !== undefined && v !== null ? `${v}h` : "")}
+                    />
                   </Bar>
                 </BarChart>
               </ResponsiveContainer>

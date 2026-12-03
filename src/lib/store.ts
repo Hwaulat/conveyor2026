@@ -51,7 +51,7 @@ export function createSeedData(): AppState {
     { id: "area-mezzanine", code: "PC-14", name: "PC-14 (Mezzanine)", note: "Mezzanine Conveyor Line", countingOee: false },
     { id: "area-sanding", code: "PC-13", name: "PC-13 (Sanding)", note: "Sanding Area", countingOee: true },
     { id: "area-sealing", code: "PC-10", name: "PC-10 (Sealing)", note: "Body Sealing Line", countingOee: true },
-    { id: "area-cooling-tunnel", code: "PC-11", name: "PC-11 (Cooling Both)", note: "Cooling Both Section", countingOee: false },
+    { id: "area-cooling-tunnel", code: "PC-11", name: "PC-11 (Topcoat)", note: "Topcoat Section", countingOee: false },
     { id: "area-topcoat", code: "PC-12", name: "PC-12 (Topcoat 1 Both)", note: "Topcoat Paint Booth", countingOee: true },
     { id: "area-topcoat-branch-a", code: "PC-12A", name: "PC-12A (Topcoat Branch A)", note: "Topcoat Branch A", countingOee: false },
     { id: "area-topcoat-branch-b", code: "PC-12B", name: "PC-12B (Topcoat Branch B)", note: "Topcoat Branch B", countingOee: false },
@@ -63,7 +63,7 @@ export function createSeedData(): AppState {
     { id: "cv-mez-1", areaId: "area-mezzanine", name: "Conveyor PC-14 Mezzanine", countingOee: false },
     { id: "cv-sand-1", areaId: "area-sanding", name: "Conveyor PC-13 Sanding", countingOee: true },
     { id: "cv-seal-1", areaId: "area-sealing", name: "Conveyor PC-10 Sealing Line", countingOee: true },
-    { id: "cv-cool-1", areaId: "area-cooling-tunnel", name: "Conveyor PC-11 Cooling Both", countingOee: false },
+    { id: "cv-cool-1", areaId: "area-cooling-tunnel", name: "Conveyor PC-11 Topcoat", countingOee: false },
     { id: "cv-tc-1", areaId: "area-topcoat", name: "Conveyor PC-12 Topcoat 1 Both", countingOee: true },
     { id: "cv-tu-1", areaId: "area-topcoat-branch-a", name: "Conveyor PC-12A Topcoat Branch A", countingOee: false },
     { id: "cv-tu-2", areaId: "area-topcoat-branch-b", name: "Conveyor PC-12B Topcoat Branch B", countingOee: false },
@@ -104,8 +104,8 @@ export function createSeedData(): AppState {
     { id: "st-seal-5", code: "PC10-02", areaId: "area-sealing", conveyorId: "cv-seal-1", name: "Finishing Sealing", sequence: 2, speedUnit: "m/min", runningThreshold: 0.1 },
     { id: "st-seal-6", code: "PC10-03", areaId: "area-sealing", conveyorId: "cv-seal-1", name: "Quality Gate Sealing", sequence: 3, speedUnit: "m/min", runningThreshold: 0.1 },
 
-    // 6. PC-11 Cooling Both (2 stations)
-    { id: "st-cool-1", code: "PC11-01", areaId: "area-cooling-tunnel", conveyorId: "cv-cool-1", name: "Cooling Both", sequence: 1, speedUnit: "m/min", runningThreshold: 0.1 },
+    // 6. PC-11 Topcoat (2 stations)
+    { id: "st-cool-1", code: "PC11-01", areaId: "area-cooling-tunnel", conveyorId: "cv-cool-1", name: "Topcoat", sequence: 1, speedUnit: "m/min", runningThreshold: 0.1 },
     { id: "st-tc-1", code: "PC11-02", areaId: "area-cooling-tunnel", conveyorId: "cv-cool-1", name: "Transfer Cabin Touch Up", sequence: 2, speedUnit: "m/min", runningThreshold: 0.1 },
 
     // 7. PC-12 Topcoat 1 Both (6 stations)
@@ -740,6 +740,22 @@ let currentState: AppState = (() => {
           ...c,
           code: c.code || `CAT-${c.name?.slice(0, 4).toUpperCase().replace(/\s/g, "") || "GEN"}`,
         }));
+
+        safeState.areas = safeState.areas.map((a) =>
+          a.id === "area-cooling-tunnel" && a.name === "PC-11 (Cooling Both)"
+            ? { ...a, name: "PC-11 (Topcoat)", note: "Topcoat Section" }
+            : a,
+        );
+        safeState.conveyors = safeState.conveyors.map((cv) =>
+          cv.id === "cv-cool-1" && cv.name === "Conveyor PC-11 Cooling Both"
+            ? { ...cv, name: "Conveyor PC-11 Topcoat" }
+            : cv,
+        );
+        safeState.stations = safeState.stations.map((st) =>
+          st.id === "st-cool-1" && st.name === "Cooling Both"
+            ? { ...st, name: "Topcoat" }
+            : st,
+        );
 
         if (
           !safeState.areas.some((a) => a.id === "area-pted" || a.code === "PTED") ||

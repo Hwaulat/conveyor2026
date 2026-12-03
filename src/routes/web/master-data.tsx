@@ -715,7 +715,8 @@ function MasterDataPage() {
       {/* ======================================================== */}
       {activeView === "working-hours" && (
         <div className="space-y-6">
-          {/* Jam Kerja Shift Pagi & Malam (Hari Biasa & Puasa) */}
+          {/* Jam Kerja Shift Pagi & Malam (Hari Biasa & Puasa) — Hidden per user request */}
+          {false && (
           <div className="rounded-2xl border border-slate-200/80 dark:border-[#152a47] bg-white dark:bg-[#0b1320] overflow-hidden shadow-xs">
             <div className="px-4 py-3 border-b border-slate-100 dark:border-[#152a47] bg-[#f8fafc] dark:bg-[#121c2d] flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -834,6 +835,7 @@ function MasterDataPage() {
               })}
             </div>
           </div>
+          )}
 
           {/* Main Matrix Table Card (Matches Mitsubishi FUSO Working Hours Matrix) */}
           <div className="rounded-2xl border border-slate-200/80 dark:border-[#152a47] bg-white dark:bg-[#0b1320] overflow-hidden shadow-xs">
