@@ -40,7 +40,7 @@ export const FUSO_BUTTONS: FusoButtonDef[] = [
   { number: 8, code: "PB-08", name: "Finishing Sealing", zone: "PC-10 Sealing", x: 825, y: 223, shape: "circle", stationId: "st-seal-5" },
   { number: 9, code: "PB-09", name: "Quality Gate Sealing", zone: "PC-10 Sealing", x: 770, y: 223, shape: "circle", stationId: "st-seal-6" },
   { number: 10, code: "PB-10", name: "Transfer Cabin Touchup", zone: "Transfer Cabin Touchup", x: 939, y: 175, shape: "circle", stationId: "st-cool-1" },
-  { number: 11, code: "PB-11", name: "Airblow Topcoat", zone: "TOPCOAT", x: 890, y: 122, shape: "circle", stationId: "st-tc-2" },
+  { number: 11, code: "PB-11", name: "Airblow Topcoat", zone: "TOPCOAT", x: 890, y: 98, shape: "circle", stationId: "st-tc-2" },
   { number: 12, code: "PB-12", name: "Topcoat Station 3", zone: "TOPCOAT", x: 840, y: 98, shape: "circle", stationId: "st-tc-4" },
   { number: 13, code: "PB-13", name: "Topcoat Station 4", zone: "TOPCOAT", x: 840, y: 134, shape: "circle", stationId: "st-tc-3" },
   { number: 14, code: "PB-14", name: "ASM", zone: "TOPCOAT", x: 792, y: 122, shape: "circle", stationId: "st-tc-7" },
@@ -48,6 +48,11 @@ export const FUSO_BUTTONS: FusoButtonDef[] = [
   { number: 16, code: "PB-16", name: "Setting Room", zone: "TOPCOAT", x: 742, y: 134, shape: "circle", stationId: "st-tc-5" },
   { number: 17, code: "PB-17", name: "Touch Up Panel Conveyor", zone: "TOUCH UP", x: 440, y: 115, shape: "circle", stationId: "st-tu-1" },
   { number: 18, code: "PB-18", name: "Repair Touch Up", zone: "TOUCH UP", x: 235, y: 124, shape: "circle", stationId: "st-tu-2" },
+  { number: 19, code: "PB-19", name: "Panel PC-11", zone: "TOPCOAT", x: 890, y: 130, shape: "circle" },
+  { number: 20, code: "PB-20", name: "Panel Traverser", zone: "PC-10 Sealing Oven", x: 372, y: 223, shape: "circle" },
+  { number: 21, code: "PB-21", name: "Panel PC-10", zone: "PC-13 Sanding", x: 372, y: 273, shape: "circle" },
+  { number: 22, code: "PB-22", name: "Panel PC-13", zone: "PC-13 Sealing", x: 944, y: 273, shape: "circle" },
+  { number: 23, code: "PB-23", name: "Panel PC-14 & 15", zone: "TOPCOAT 2", x: 310, y: 390, shape: "circle" },
 ];
 
 export const Route = createFileRoute("/web/station-live")({
@@ -678,7 +683,7 @@ function StationLivePage() {
                     CABIN BAKE OVEN
                   </text>
 
-                  {/* TOPCOAT (Contains Buttons 15, 16, 14, 12, 13, 11) */}
+                  {/* TOPCOAT */}
                   <rect
                     x="668"
                     y="78"
@@ -942,7 +947,7 @@ function StationLivePage() {
                   <circle cx="520" cy="486.5" r="3" fill="#1e3a5f" />
                   <circle cx="564" cy="486.5" r="3" fill="#1e3a5f" />
 
-                  {/* --- 12. INTERACTIVE EMERGENCY BUTTONS (1 - 18) --- */}
+                  {/* 12. Interactive Emergency Buttons */}
                   {FUSO_BUTTONS.map((btn) => {
                     const live = btn.stationId ? appState.stationLive[btn.stationId] : null;
                     const isActivated = live?.state === "stopped";
