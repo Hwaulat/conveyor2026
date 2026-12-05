@@ -111,6 +111,7 @@ function StationLivePage() {
     } else {
       navigate({
         to: "/web/station-history",
+        search: { panelCode: btn.code },
       });
     }
   };

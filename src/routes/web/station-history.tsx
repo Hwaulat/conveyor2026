@@ -22,10 +22,13 @@ import { SelectInput } from "../../components/ui/select-input";
 import { getShiftForStop } from "../../lib/shift";
 
 export const Route = createFileRoute("/web/station-history")({
-  validateSearch: (search: Record<string, unknown> = {}): { stationId?: string; areaId?: string } => {
-    const res: { stationId?: string; areaId?: string } = {};
+  validateSearch: (search: Record<string, unknown> = {}): { stationId?: string; areaId?: string; panelCode?: string } => {
+    const res: { stationId?: string; areaId?: string; panelCode?: string } = { panelCode: undefined };
     if (typeof search["stationId"] === "string" && search["stationId"]) res.stationId = search["stationId"];
     if (typeof search["areaId"] === "string" && search["areaId"]) res.areaId = search["areaId"];
+    if (typeof search.panelCode === "string" && /^PB-(19|2[0-3])$/.test(search.panelCode)) {
+      res.panelCode = search.panelCode;
+    }
     return res;
   },
   head: () => ({
@@ -69,6 +72,7 @@ function StationHistoryErrorFallback({ error, reset }: { error: unknown; reset: 
 export function StationHistoryPage() {
   const appState = useAppStore();
   const location = useLocation();
+  const { panelCode } = Route.useSearch();
   const [nowMs, setNowMs] = useState(Date.now());
 
   // Tick every second for live durations
@@ -259,6 +263,7 @@ export function StationHistoryPage() {
             <thead>
               <tr className="border-b border-slate-100 dark:border-[#152a47] bg-[#f8fafc] dark:bg-[#121c2d] font-sans text-slate-500 dark:text-zinc-400 uppercase tracking-wider text-[11px] font-semibold">
                 <th className="py-3 px-4 whitespace-nowrap">ACTION</th>
+                {panelCode && <th className="py-3 px-4 whitespace-nowrap">Station Source</th>}
                 <th className="py-3 px-4 whitespace-nowrap">
                   <span className="inline-flex items-center gap-1">
                     START LINESTOP
@@ -324,7 +329,7 @@ export function StationHistoryPage() {
             <tbody className="divide-y divide-slate-100 dark:divide-zinc-800/60 font-sans">
               {paginatedStops.length === 0 ? (
                 <tr>
-                  <td colSpan={11} className="py-12 text-center text-muted-foreground font-mono">
+                  <td colSpan={panelCode ? 12 : 11} className="py-12 text-center text-muted-foreground font-mono">
                     <Layers className="h-8 w-8 mx-auto mb-2 opacity-30" />
                     <p className="font-medium text-sm">No line stop records found</p>
                     <p className="text-xs mt-1">Try adjusting your search keywords or station filter.</p>
@@ -393,6 +398,12 @@ export function StationHistoryPage() {
                           </button>
                         )}
                       </td>
+
+                      {panelCode && (
+                        <td className="py-3.5 px-4 whitespace-nowrap text-slate-800 dark:text-zinc-200">
+                          {station?.name ?? stop.stationId}
+                        </td>
+                      )}
 
                       {/* 2. START LINESTOP */}
                       <td className="py-3.5 px-4 whitespace-nowrap font-mono text-xs text-slate-800 dark:text-zinc-200 font-medium">
